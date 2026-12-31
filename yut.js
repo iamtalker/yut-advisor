@@ -28,4 +28,13 @@ function options(table, me, op, r) {
   });
   return list.sort((a, b) => b.win - a.win);
 }
-if (typeof module !== 'undefined') module.exports = { walk, index, options, won, OUT, NAMES };
+// 배가 나올 확률 f일 때 도, 개, 걸, 윷, 모의 확률
+const odds = f => [4 * f * (1 - f) ** 3, 6 * f * f * (1 - f) ** 2, 4 * f ** 3 * (1 - f), f ** 4, (1 - f) ** 4];
+/* 던진 결과 [도, 개, 걸, 윷, 모의 횟수]에서 배가 나올 확률을 어림한다. 네 가락이 서로 같고 따로 떨어진다고 본다.
+ * 범위는 가락 하나하나를 센 윌슨 95% 구간이다. */
+function sticks(c) {
+  const n = 4 * c.reduce((a, b) => a + b, 0); if (!n) return null;
+  const f = (c[0] + 2 * c[1] + 3 * c[2] + 4 * c[3]) / n, z = 1.96, d = 1 + z * z / n, mid = (f + z * z / 2 / n) / d, half = z * Math.sqrt(f * (1 - f) / n + z * z / 4 / n / n) / d;
+  return { throws: n / 4, f, low: mid - half, high: mid + half };
+}
+if (typeof module !== 'undefined') module.exports = { walk, index, options, won, OUT, NAMES, odds, sticks };
