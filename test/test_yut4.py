@@ -5,6 +5,7 @@ work/four_*.bin(solve4가 저장)과 numpy가 있어야 한다. 표의 자리는
 """
 import itertools
 import math
+import os
 import random
 import unittest
 from pathlib import Path
@@ -13,7 +14,8 @@ import numpy as np
 
 from test_yut import OUT, ahead, chances
 
-WORK = Path(__file__).parent.parent / 'work'
+WORK = Path(os.environ.get('YUT_TABLES') or Path(__file__).parent.parent / 'work')
+P = float(os.environ.get('YUT_P', 0.54))  # 표를 풀 때 쓴 배 확률
 SETS = {k: sorted(itertools.combinations_with_replacement(range(30), k), key=lambda s: s[::-1]) for k in range(1, 5)}
 WHERE = {k: {s: i for i, s in enumerate(v)} for k, v in SETS.items()}
 MASK = {k: np.array([sum(1 << x for x in set(s) if x) for s in v], dtype=np.uint32) for k, v in SETS.items()}
@@ -68,7 +70,7 @@ def table(k, l, made={}):
 class Four(unittest.TestCase):
     def check(self, k, count, seed=1):
         """내 말 k개, 상대 말 네 개가 남은 판을 무작위로 골라 다시 계산한다."""
-        rng, p, diff = random.Random(seed), chances(0.54), []
+        rng, p, diff = random.Random(seed), chances(P), []
         while len(diff) < count:
             me, op = rng.choice(SETS[k]), rng.choice(SETS[4])
             if not set(me) & set(op) - {0}:
